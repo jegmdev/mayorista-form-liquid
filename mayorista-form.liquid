@@ -1,0 +1,456 @@
+{% comment %}
+  mayorista-form.liquid
+
+  Esta sección implementa un formulario de registro paso a paso
+  con fondo personalizable y preguntas guiadas, usando JavaScript
+  para gestionar la navegación entre pasos.
+{% endcomment %}
+
+{% assign bg_desktop = section.settings.background_image | image_url %}
+{% assign bg_mobile = section.settings.background_image_mobile | image_url %}
+
+<style>
+/* --- ESTILOS DE LA SECCIÓN --- */
+.onix-registro-centrado-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url({{ bg_mobile }});
+}
+
+.onix-content-side {
+  flex: 0 0 auto;
+  max-width: 650px;
+  width: 100%;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.onix-content-side h2 {
+  color: #ed1e79;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.onix-content-side h3 {
+  color: #ed1e79;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.onix-form-box {
+  background-color: #fb5ca8;
+  padding: 2rem;
+  border-radius: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+/* --- ESTILOS DEL FORMULARIO STEP-BY-STEP --- */
+.onix-form-step {
+  display: none;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.onix-form-step.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.onix-form-box h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: white;
+  min-height: 1.5rem;
+}
+
+.onix-form-box p {
+  margin-top: 0.2rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  color: white;
+}
+
+/* Campos de Formulario */
+.onix-form-box input,
+.onix-form-box select {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: white;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+/* Contenedor de Botones y Progreso */
+.onix-form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  align-items: center;
+}
+
+.onix-form-box button {
+  flex-grow: 1;
+  padding: 0.75rem;
+  background-color: #000;
+  color: white;
+  border-radius: 50px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.onix-form-box button:hover {
+  background-color: #333;
+}
+
+.onix-form-box button:disabled {
+  background-color: #555;
+  cursor: not-allowed;
+}
+
+.onix-legal {
+  font-size: 0.75rem;
+  color: white;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+/* Barra de progreso */
+.progress-bar {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 5px;
+  margin-bottom: 1.5rem;
+}
+
+.progress-indicator {
+  height: 100%;
+  width: 0%;
+  background: white;
+  border-radius: 5px;
+  transition: width 0.3s ease;
+}
+
+/* Responsive para pantallas mayores a 768px (desktop) */
+@media (min-width: 768px) {
+  .onix-registro-centrado-section {
+    background-image: url({{ bg_desktop }});
+    padding: 4rem;
+  }
+}
+</style>
+
+<section id="form-section" class="onix-registro-centrado-section">
+  <div class="onix-content-side">
+    <h2>{{ section.settings.title }}</h2>
+    <h3>{{ section.settings.subtitle }}</h3>
+    <div class="onix-form-box">
+
+      <div class="progress-bar">
+        <div id="progress-indicator" class="progress-indicator"></div>
+      </div>
+
+      <form id="multi-step-form" method="post" action="/contact#form-section" accept-charset="UTF-8">
+        <input type="hidden" name="form_type" value="contact">
+        <input type="hidden" name="utf8" value="✓">
+        <input type="hidden" name="contact[tags]" value="Contacto Mayorista Multi-Step">
+
+        <div class="onix-form-step active" data-step="1">
+          <h4>¡Empecemos! ¿Cuáles son tus datos de contacto?</h4>
+          <p>Te contactaremos con esta información para finalizar tu registro.</p>
+          <input type="text" name="contact[name]" placeholder="Nombre completo" id="step-name" required>
+          <input type="email" name="contact[email]" placeholder="Correo electrónico" id="step-email" required>
+          <input type="tel" name="contact[Celular]" placeholder="Número de celular" id="step-phone" required>
+          <input type="text" name="contact[Ciudad]" placeholder="Ciudad de residencia" id="step-city" required>
+        </div>
+
+        <div class="onix-form-step" data-step="2">
+          <h4>¿Qué tan familiarizado estás con nuestra marca?</h4>
+          <p>Queremos saber si ya nos conocías o si eres un nuevo aliado potencial.</p>
+          <select name="contact[Conoce la Marca]" id="step-brand" required>
+            <option value="" disabled selected>Selecciona una opción</option>
+            <option value="Si, soy cliente">Sí, soy cliente de Onix</option>
+            <option value="Si, lo conozco">Sí, ya conozco la marca</option>
+            <option value="No, pero me encanta">No, pero me encanta lo que veo</option>
+          </select>
+        </div>
+
+        <div class="onix-form-step" data-step="3">
+          <h4>Háblanos de tu proyecto y tu capacidad de inversión.</h4>
+          <p>Esta información es clave para ofrecerte el mejor plan de negocios.</p>
+          
+          <label for="step-business-type" style="color:white; margin-bottom: 0.5rem; display: block; text-align: left;">Tipo de Negocio:</label>
+          <select name="contact[Tipo de Negocio]" id="step-business-type" required>
+            <option value="" disabled selected>Selecciona el tipo de negocio</option>
+            <option value="Digital (E-commerce, Redes)">Digital (Tienda online, Instagram, etc.)</option>
+            <option value="Fisico (Local, Feria)">Físico (Local comercial, Kiosko, etc.)</option>
+            <option value="Ambos (Digital y Fisico)">Ambos</option>
+          </select>
+
+          <label for="step-business-detail" style="color:white; margin-top: 1rem; margin-bottom: 0.5rem; display: block; text-align: left;">¿De qué es tu negocio?</label>
+          <input type="text" name="contact[Detalle del Negocio]" placeholder="Ej: Ropa, Maquillaje, Accesorios" id="step-business-detail" required>
+          
+          <label for="step-investment" style="color:white; margin-top: 1rem; margin-bottom: 0.5rem; display: block; text-align: left;">Capacidad de Inversión:</label>
+          <select name="contact[Capacidad de Inversion]" id="step-investment" required>
+            <option value="" disabled selected>Selecciona un rango de inversión</option>
+            {% assign investment_options = section.settings.investment_options | split: ',' %}
+            {% for option in investment_options %}
+              {% assign clean_option = option | strip %}
+              {% if clean_option != blank %}
+                <option value="{{ clean_option }}">{{ clean_option }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="onix-form-actions">
+          <button type="button" id="prev-btn" style="background-color: #333; display: none;">← Anterior</button>
+          <button type="button" id="next-btn">Siguiente →</button>
+        </div>
+
+      </form>
+      
+      <div class="onix-legal">
+        {{ section.settings.legal_text }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('multi-step-form');
+    // Ahora solo tenemos 3 pasos de contenido
+    const steps = document.querySelectorAll('.onix-form-step'); 
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-indicator');
+    let currentStep = 1;
+    // totalSteps = 3
+    const totalSteps = steps.length;
+    
+    // Lista de campos requeridos por paso
+    const requiredFields = {
+        1: ['#step-name', '#step-email', '#step-phone', '#step-city'],
+        2: ['#step-brand'],
+        3: ['#step-business-type', '#step-business-detail', '#step-investment'],
+    };
+
+    function updateProgressBar() {
+        let progress;
+        // Cálculo para 3 pasos: (currentStep - 1) / (3 - 1) * 100
+        // Paso 1: 0% | Paso 2: 50% | Paso 3: 100%
+        if (totalSteps > 1) {
+             progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+        } else {
+             progress = 100;
+        }
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function updateFormVisibility() {
+      steps.forEach(step => step.classList.remove('active'));
+      document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+
+      // 1. Mostrar/Ocultar el botón Anterior
+      prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+
+      // 2. Transicionar el botón "Siguiente" a "Enviar" en el ÚLTIMO paso (Paso 3)
+      if (currentStep === totalSteps) {
+          nextBtn.type = 'submit'; // Cambia el tipo para que envíe el formulario
+          nextBtn.textContent = 'Enviar Solicitud'; // Cambia el texto
+      } else {
+          nextBtn.type = 'button'; // Vuelve a ser un botón normal para avanzar
+          nextBtn.textContent = 'Siguiente →'; // Restaura el texto
+      }
+      
+      // El botón 'nextBtn' siempre es visible hasta el final.
+
+      // Actualizar la barra de progreso
+      updateProgressBar();
+      
+      // Actualizar el estado del botón Siguiente/Enviar
+      checkFieldsValidity();
+    }
+
+    function checkFieldsValidity() {
+        let isValid = true;
+        const fields = requiredFields[currentStep];
+
+        if (fields) {
+            fields.forEach(selector => {
+                const field = form.querySelector(selector);
+                
+                if (field && field.required) {
+                    if (field.tagName === 'SELECT' && field.value === '') {
+                        isValid = false;
+                    } else if (field.tagName !== 'SELECT' && field.value.trim() === '') {
+                        isValid = false;
+                    }
+                }
+            });
+        }
+        
+        // Deshabilita el botón solo si NO es el paso final Y los campos no son válidos.
+        // En el último paso (currentStep === totalSteps), no lo deshabilitamos para permitir el envío.
+        if (currentStep !== totalSteps) {
+            nextBtn.disabled = !isValid;
+        } else {
+            // No deshabilitamos el botón de submit, permitiendo que el formulario se envíe si todos los campos del paso 3 están llenos
+            // Nota: La validación final la hará el navegador/Shopify al hacer submit.
+            nextBtn.disabled = false;
+        }
+        return isValid;
+    }
+
+    function handleFieldInput() {
+        checkFieldsValidity();
+    }
+
+    function goToNextStep() {
+      // SOLO avanza al siguiente paso si NO es el paso final (totalSteps)
+      if (currentStep < totalSteps) {
+        if (checkFieldsValidity()) {
+          currentStep++;
+          updateFormVisibility();
+        } else {
+           alert('Por favor, selecciona una opción o completa todos los campos requeridos antes de continuar.');
+        }
+      }
+      // Si currentStep === totalSteps, el botón es type='submit' y el evento click enviará el formulario.
+    }
+
+    function goToPrevStep() {
+      if (currentStep > 1) {
+        currentStep--;
+        updateFormVisibility();
+      }
+    }
+
+    // --- Event Listeners ---
+    nextBtn.addEventListener('click', function(event) {
+        // Prevenir el comportamiento por defecto (submit) si aún no es el último paso.
+        // Si el botón es 'type="button"' (no es el último paso), se ejecuta goToNextStep().
+        // Si el botón es 'type="submit"' (último paso), el navegador lo envía.
+        if (nextBtn.type === 'button') {
+            event.preventDefault(); 
+            goToNextStep();
+            attachInputListeners(); // Re-adjuntar listeners después de avanzar
+        }
+    });
+
+    prevBtn.addEventListener('click', goToPrevStep);
+    
+    // Adjuntar listeners de input a los campos requeridos del paso actual
+    function attachInputListeners() {
+        // ... (Tu función attachInputListeners, sin cambios funcionales aquí) ...
+        const fields = requiredFields[currentStep];
+        if (fields) {
+            fields.forEach(selector => {
+                const field = form.querySelector(selector);
+                if (field) {
+                    field.removeEventListener('input', handleFieldInput);
+                    field.removeEventListener('change', handleFieldInput);
+                    
+                    if (field.tagName === 'SELECT') {
+                         field.addEventListener('change', handleFieldInput);
+                    } else {
+                         field.addEventListener('input', handleFieldInput);
+                    }
+                }
+            });
+        }
+    }
+
+    // Inicializar todo
+    updateFormVisibility();
+    attachInputListeners();
+    
+    // Para manejar la validación de los campos que cambian al retroceder/avanzar
+    prevBtn.addEventListener('click', attachInputListeners);
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Onix Registro Multi-Step", 
+  "settings": [
+    {
+        "type": "text",
+        "id": "title",
+        "label": "Título Principal",
+        "default": "VENDE CON ONIX"
+    },
+    {
+        "type": "text",
+        "id": "subtitle",
+        "label": "Subtítulo",
+        "default": "Y AUMENTA TUS INGRESOS"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Imagen de fondo (desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "Imagen de fondo (móvil)"
+    },
+    {
+        "type": "header",
+        "content": "Configuración de Inversión"
+    },
+    {
+        "type": "text",
+        "id": "investment_options",
+        "label": "Opciones de Rango de Inversión",
+        "info": "Introduce cada opción separada por una coma. Ej: $500.000 - $2.000.000 COP, $2.000.000 - $5.000.000 COP, ...",
+        "default": "Entre $500.000 y $2.000.000 COP, Entre $2.000.000 COP y $5.000.000 COP, Entre $5.000.000 COP y $10.000.000 COP, Más de $10.000.000 COP"
+    },
+    {
+        "type": "header",
+        "content": "Texto Legal"
+    },
+    {
+        "type": "html",
+        "id": "legal_text",
+        "label": "Texto Legal y Privacidad",
+        "default": "Acepto y autorizo el tratamiento de mis datos personales, según la <a href='/pages/politica-de-privacidad' style='color: white; text-decoration: underline;'>política de privacidad</a>."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Registro Multi-Step" 
+    }
+  ]
+}
+{% endschema %}
